@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.exception.InvalidIdException;
+import com.example.demo.exception.UserNotFoundException;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.repository.UserRepositoryJdbc;
 import com.example.demo.entity.User;
@@ -22,10 +24,10 @@ public class UserService {
     //сделал через метод orElseThrow, он возвращает значение, если оно не нул, иначе exceptionSupplier.get()
     public User getByIdJpa(Long id) {
         if (id == null) {
-            throw new RuntimeException("Id must not be null when search by id");
+            throw new InvalidIdException("Id must not be null when search by id");
         }
         Optional<User> userCandidate = userRepository.findById(id);
-        return userCandidate.orElseThrow(() -> new EntityNotFoundException("User with id = %s was not found"));
+        return userCandidate.orElseThrow(() -> new UserNotFoundException("User with id = %s was not found".formatted(id)));
 //        if (userCandidate.isEmpty()) {
 //            throw new RuntimeException();
 //        }
@@ -33,32 +35,32 @@ public class UserService {
     }
 
     // первая реализация возможна благодаря JpaRepository<User, Long>
-    public List<User> getAll() {
+    public List<User> getAllJpa() {
         return userRepository.findAll();
     }
 
-    public List<User> getAllJpa() {
-        List<User> list = new ArrayList<>();
-        for (User user : userRepository.findAll()) {
-            list.add(user);
-        }
-        return list;
-    }
+//    public List<User> getAllJpa() {
+//        List<User> list = new ArrayList<>();
+//        for (User user : userRepository.findAll()) {
+//            list.add(user);
+//        }
+//        return list;
+//    }
 
     public void createJpa(User user) {
         if (user.getId() == null) {
             userRepository.save(user);
         } else {
-            throw new RuntimeException("User id must be null when creating");
+            throw new InvalidIdException("User id must be null when creating");
         }
     }
 
     public void updateJpa(User user) {
         if (user.getId() == null) {
-            throw new RuntimeException("User id must not be null when updating");
+            throw new InvalidIdException("User id must not be null when updating");
         }
         if (userRepository.findById(user.getId()).isEmpty()) {
-            throw new RuntimeException("User not found with id: %s");
+            throw new UserNotFoundException("User not found with id: %s".formatted(user.getId()));
         }
         userRepository.save(user);
     }
