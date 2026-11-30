@@ -7,12 +7,14 @@ import com.example.demo.repository.UserRepositoryJdbc;
 import com.example.demo.entity.User;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -50,6 +52,7 @@ public class UserService {
     public void createJpa(User user) {
         if (user.getId() == null) {
             userRepository.save(user);
+            log.info("Created user {}", user);
         } else {
             throw new InvalidIdException("User id must be null when creating");
         }
@@ -63,11 +66,13 @@ public class UserService {
             throw new UserNotFoundException("User not found with id: %s".formatted(user.getId()));
         }
         userRepository.save(user);
+        log.info("Updated user {}", user);
     }
 
     public void deleteJpa(Long id) {
         if (id != null) {
             userRepository.deleteById(id);
+            log.info("Deleted user with id {}", id);
         }
     }
 
