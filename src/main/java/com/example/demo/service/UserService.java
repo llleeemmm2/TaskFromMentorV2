@@ -65,19 +65,22 @@ public class UserService {
         User existingUser = userRepository.findById(user.getId())
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: %s".formatted(user.getId())));
 
-        if (user.getName() != null) {
-            existingUser.setName(user.getName());
-        }
-        if (user.getCity() != null) {
-            existingUser.setCity(user.getCity());
-        }
-        if (user.getDate() != null) {
-            existingUser.setDate(user.getDate());
-        }
-
+        updateFields(user, existingUser);
         User savedUser = userRepository.save(existingUser);
         log.info("Updated user {}", savedUser);
         return savedUser;
+    }
+
+    private void updateFields(User source, User target) {
+        if (source.getName() != null) {
+            target.setName(source.getName());
+        }
+        if (source.getCity() != null) {
+            target.setCity(source.getCity());
+        }
+        if (source.getDate() != null) {
+            target.setDate(source.getDate());
+        }
     }
 
 
