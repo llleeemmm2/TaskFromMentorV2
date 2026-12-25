@@ -55,8 +55,8 @@ public class UserFacade {
     public GetUserResponse updateUser(Long id, UserModifyRequest request){
         User user = toEntity(request);
         user.setId(id);
-        userService.updateJpa(user);
-        return toResponse(user);
+        User updatedUser = userService.updateJpa(user);
+        return toResponse(updatedUser);
     }
 
     public void deleteUser(Long id){

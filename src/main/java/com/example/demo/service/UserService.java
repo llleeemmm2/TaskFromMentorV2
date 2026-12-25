@@ -58,16 +58,31 @@ public class UserService {
         }
     }
 
-    public void updateJpa(User user) {
+    public User updateJpa(User user) {
         if (user.getId() == null) {
             throw new InvalidIdException("User id must not be null when updating");
         }
-        if (userRepository.findById(user.getId()).isEmpty()) {
-            throw new UserNotFoundException("User not found with id: %s".formatted(user.getId()));
-        }
-        userRepository.save(user);
-        log.info("Updated user {}", user);
+        User existingUser = userRepository.findById(user.getId())
+                .orElseThrow(() -> new UserNotFoundException("User not found with id: %s".formatted(user.getId())));
+
+        updateFields(user, existingUser);
+        User savedUser = userRepository.save(existingUser);
+        log.info("Updated user {}", savedUser);
+        return savedUser;
     }
+
+    private void updateFields(User source, User target) {
+        if (source.getName() != null) {
+            target.setName(source.getName());
+        }
+        if (source.getCity() != null) {
+            target.setCity(source.getCity());
+        }
+        if (source.getDate() != null) {
+            target.setDate(source.getDate());
+        }
+    }
+
 
     public void deleteJpa(Long id) {
         if (id != null) {
