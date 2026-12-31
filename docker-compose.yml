@@ -13,16 +13,25 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - microservices-net
 
   app:
     build: .
     container_name: user-app
+    ports:
+      - "8080:8080"
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      - "8080:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/user_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 1234
+      MESSAGING_SERVICE_URL: http://messaging-service:8081
+    networks:
+      - microservices-net
+
+networks:
+  microservices-net:
+    external: true
