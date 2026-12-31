@@ -17,6 +17,7 @@ java {
 
 
 repositories {
+    mavenLocal()
     mavenCentral()
 }
 
@@ -44,6 +45,8 @@ dependencies {
     testImplementation 'org.dbunit:dbunit:2.7.3'
     implementation 'org.springframework.boot:spring-boot-starter-liquibase'
     runtimeOnly 'org.yaml:snakeyaml'
+    implementation 'org.springframework.boot:spring-boot-starter-quartz'
+    implementation 'com.example:messaging-client:1.0.0'
 }
 
 tasks.named('test') {

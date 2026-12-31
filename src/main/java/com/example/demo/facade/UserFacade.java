@@ -4,16 +4,25 @@ import com.example.demo.dto.request.UserModifyRequest;
 import com.example.demo.dto.response.GetUserResponse;
 import com.example.demo.entity.User;
 import com.example.demo.service.UserService;
+import com.example.messaging_client.MessagingClient;
+import com.example.messaging_client.SendEmailClientRequest;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.ArrayList;
 import java.util.List;
+@Slf4j
 @Service
 @RequiredArgsConstructor
 
 public class UserFacade {
     private final UserService userService;
+    private final MessagingClient messagingClient;
+
+    @Value("${app.notification-email}")
+    private String notificationEmail;
 
     private GetUserResponse toResponse(User user){
         return new GetUserResponse(user.getCity(), user.getDate(), user.getName());
@@ -48,6 +57,7 @@ public class UserFacade {
     public GetUserResponse createUser(UserModifyRequest request){
         User user = toEntity(request);
         userService.createJpa(user);
+        sendNotification("Пользователь создан", "Создан новый пользователь: " + user.getName());
         return toResponse(user);
     }
 
@@ -56,11 +66,21 @@ public class UserFacade {
         User user = toEntity(request);
         user.setId(id);
         User updatedUser = userService.updateJpa(user);
+        sendNotification("Пользователь обновлён", "Обновлён пользователь с ID: " + id);
         return toResponse(updatedUser);
     }
 
     public void deleteUser(Long id){
         userService.deleteJpa(id);
+        sendNotification("Пользователь удалён", "Удалён пользователь с ID: " + id);
+    }
+
+    private void sendNotification(String topic, String body) {
+        try {
+            messagingClient.sendEmail(new SendEmailClientRequest(notificationEmail, topic, body));
+        } catch (Exception e) {
+            log.error("Failed to send notification email with topic '{}': {}", topic, e.getMessage());
+        }
     }
 
 
